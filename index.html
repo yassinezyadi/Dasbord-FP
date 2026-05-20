@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>False Positive Detection Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="brand-text">
+      <span class="brand-title">FP<span class="brand-accent">Detect</span></span>
+      <span class="brand-sub">Checkmarx Intelligence</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="#" class="nav-link active" data-section="home"><i class="fa-solid fa-house"></i><span>Home</span></a></li>
+      <li><a href="#" class="nav-link" data-section="scan"><i class="fa-solid fa-radar"></i><span>Launch Scan</span></a></li>
+      <li><a href="#" class="nav-link" data-section="statistics"><i class="fa-solid fa-chart-pie"></i><span>Statistics</span></a></li>
+      <li><a href="#" class="nav-link" data-section="vulnerabilities"><i class="fa-solid fa-bug"></i><span>Vulnerabilities</span></a></li>
+      <li><a href="#" class="nav-link" data-section="export"><i class="fa-solid fa-file-csv"></i><span>Export CSV</span></a></li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-badge"><i class="fa-solid fa-user-shield"></i><span>Security Analyst</span></div>
+    <div class="version-badge">v2.5.0</div>
+  </div>
+</aside>
+
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+  <i class="fa-solid fa-bars"></i>
+</button>
+
+<!-- ═══════════ MAIN CONTENT ═══════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- ── Topbar ── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="pageTitle">Home</h1>
+      <div class="breadcrumb-trail" id="breadcrumb">Dashboard / Home</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <!-- AI Assistant icon replacing the notification bell -->
+      <button class="ai-navbar-btn" id="globalAIBtn" onclick="openGlobalAI()" title="Open AI Assistant" aria-label="AI Assistant">
+        <i class="fa-solid fa-brain"></i>
+        <span class="ai-btn-pulse"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ════════ SECTION: HOME ════════ -->
+  <section class="dashboard-section active animate__animated animate__fadeIn" id="section-home">
+    <div class="home-welcome">
+      <div class="welcome-card">
+        <div class="welcome-icon pulse-ring"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="welcome-text">
+          <h2>Welcome to <span class="accent">FPDetect</span></h2>
+          <p>AI-powered false positive detection for Checkmarx vulnerability reports. Reduce noise, focus on real threats.</p>
+          <button class="btn-primary-fp" onclick="switchSection('scan')"><i class="fa-solid fa-play"></i> Start a New Scan</button>
+        </div>
+      </div>
+      <div class="quick-stats-row">
+        <div class="qstat-pill"><i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c"></i><span class="qstat-val" id="qs-critical">0</span><span class="qstat-label">Critical</span></div>
+        <div class="qstat-pill"><i class="fa-solid fa-circle-exclamation" style="color:#e67e22"></i><span class="qstat-val" id="qs-high">0</span><span class="qstat-label">High</span></div>
+        <div class="qstat-pill"><i class="fa-solid fa-circle-minus" style="color:#f1c40f"></i><span class="qstat-val" id="qs-medium">0</span><span class="qstat-label">Medium</span></div>
+        <div class="qstat-pill"><i class="fa-solid fa-circle-info" style="color:#2ecc71"></i><span class="qstat-val" id="qs-low">0</span><span class="qstat-label">Low</span></div>
+        <div class="qstat-pill accent-pill"><i class="fa-solid fa-robot"></i><span class="qstat-val" id="qs-fp">0</span><span class="qstat-label">False Positives</span></div>
+      </div>
+      <div class="how-it-works">
+        <h3 class="section-subtitle"><i class="fa-solid fa-circle-question"></i> How It Works</h3>
+        <div class="steps-row">
+          <div class="step-card"><div class="step-num">01</div><i class="fa-solid fa-keyboard step-icon"></i><h4>Enter App Name</h4><p>Type your application name and launch the scan.</p></div>
+          <div class="step-card"><div class="step-num">02</div><i class="fa-solid fa-magnifying-glass-chart step-icon"></i><h4>Analyse Results</h4><p>The engine reads the Checkmarx JSON and classifies each finding.</p></div>
+          <div class="step-card"><div class="step-num">03</div><i class="fa-solid fa-robot step-icon"></i><h4>AI Triage</h4><p>Chat with the AI assistant to confirm FP or TP.</p></div>
+          <div class="step-card"><div class="step-num">04</div><i class="fa-solid fa-file-export step-icon"></i><h4>Export Report</h4><p>Download the triaged findings as CSV.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ SECTION: LAUNCH SCAN ════════ -->
+  <section class="dashboard-section animate__animated animate__fadeIn" id="section-scan">
+    <div class="scan-wrapper">
+      <div class="scan-card">
+        <div class="scan-card-header">
+          <i class="fa-solid fa-radar"></i>
+          <h2>Launch Vulnerability Scan</h2>
+          <p>Enter your application name and load a Checkmarx JSON report to begin analysis.</p>
+        </div>
+        <div class="scan-form">
+          <div class="form-group-fp">
+            <label for="appName"><i class="fa-solid fa-tag"></i> Application Name</label>
+            <input type="text" id="appName" class="input-fp" placeholder="e.g. MyBankingApp, OrderService-v3 …" maxlength="120" autocomplete="off"/>
+          </div>
+          <div class="form-group-fp">
+            <!-- JSON upload removed per request -->
+          </div>
+          <button class="btn-scan" id="scanBtn" onclick="launchScan()">
+            <span class="scan-btn-inner"><i class="fa-solid fa-play"></i><span id="scanBtnText">Analyse Results</span></span>
+            <div class="scan-btn-loader" id="scanLoader" style="display:none">
+              <span class="loader-dot"></span><span class="loader-dot"></span><span class="loader-dot"></span>
+            </div>
+          </button>
+          <button class="btn-demo" onclick="loadDemoData()"><i class="fa-solid fa-flask"></i> Load Demo Data</button>
+        </div>
+      </div>
+      <div class="scan-log" id="scanLog" style="display:none">
+        <div class="scan-log-header"><i class="fa-solid fa-terminal"></i> Scan Log</div>
+        <div class="scan-log-body" id="scanLogBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ SECTION: STATISTICS ════════ -->
+  <section class="dashboard-section animate__animated animate__fadeIn" id="section-statistics">
+    <!-- Stat Cards -->
+    <div class="stats-cards-row">
+      <div class="stat-card critical"><div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="stat-info"><div class="stat-val" id="stat-critical">0</div><div class="stat-label">Critical</div></div><div class="stat-trend"><i class="fa-solid fa-arrow-trend-up"></i></div></div>
+      <div class="stat-card high"><div class="stat-icon"><i class="fa-solid fa-circle-exclamation"></i></div><div class="stat-info"><div class="stat-val" id="stat-high">0</div><div class="stat-label">High</div></div><div class="stat-trend"><i class="fa-solid fa-arrow-trend-up"></i></div></div>
+      <div class="stat-card medium"><div class="stat-icon"><i class="fa-solid fa-circle-minus"></i></div><div class="stat-info"><div class="stat-val" id="stat-medium">0</div><div class="stat-label">Medium</div></div><div class="stat-trend"><i class="fa-solid fa-minus"></i></div></div>
+      <div class="stat-card low"><div class="stat-icon"><i class="fa-solid fa-circle-info"></i></div><div class="stat-info"><div class="stat-val" id="stat-low">0</div><div class="stat-label">Low</div></div><div class="stat-trend"><i class="fa-solid fa-arrow-trend-down"></i></div></div>
+      <div class="stat-card fp"><div class="stat-icon"><i class="fa-solid fa-robot"></i></div><div class="stat-info"><div class="stat-val" id="stat-fp">0</div><div class="stat-label">False Positives</div></div><div class="stat-trend"><i class="fa-solid fa-shield-check"></i></div></div>
+      <div class="stat-card total"><div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div><div class="stat-info"><div class="stat-val" id="stat-total">0</div><div class="stat-label">Total Findings</div></div><div class="stat-trend"><i class="fa-solid fa-sigma"></i></div></div>
+    </div>
+
+    <!-- Charts Row — FIXED: each canvas wrapped in a sized div -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-title"><i class="fa-solid fa-chart-bar"></i> Severity Distribution</div>
+        <div class="chart-canvas-wrap"><canvas id="chartSeverity"></canvas></div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-card-title"><i class="fa-solid fa-circle-half-stroke"></i> TP vs FP Ratio</div>
+        <div class="chart-canvas-wrap chart-canvas-wrap--donut"><canvas id="chartFpRatio"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ SECTION: VULNERABILITIES ════════ -->
+  <section class="dashboard-section animate__animated animate__fadeIn" id="section-vulnerabilities">
+    <div class="table-controls">
+      <div class="table-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="tableSearch" placeholder="Search vulnerabilities…" oninput="filterTable()" />
+      </div>
+      <div class="table-filters">
+        <select id="filterSeverity" onchange="filterTable()">
+          <option value="">All Severities</option>
+          <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <select id="filterStatus" onchange="filterTable()">
+          <option value="">All Statuses</option>
+          <option>False Positive</option><option>True Positive</option>
+          <option>Under Review</option><option>Not Reviewed</option>
+        </select>
+      </div>
+      <div class="table-count" id="tableCount">0 findings</div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="vuln-table" id="vulnTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vulnerability</th>
+            <th>Risk</th>
+            <th>Cause</th>
+            <th>Recommendation</th>
+            <th>Language</th>
+            <th>Line</th>
+            <th>Paths</th>
+            <th>Status</th>
+            <th>AI Confirm</th>
+            <th>Severity</th>
+            <th>Snippet</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vulnTableBody">
+          <tr class="empty-state-row">
+            <td colspan="13">
+              <div class="empty-state">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+                <p>No vulnerabilities loaded yet.<br>Run a scan or load demo data.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ════════ SECTION: EXPORT CSV ════════ -->
+  <section class="dashboard-section animate__animated animate__fadeIn" id="section-export">
+    <div class="export-wrapper">
+      <div class="export-card">
+        <div class="export-icon-wrap"><i class="fa-solid fa-file-csv"></i></div>
+        <h2>Export Results</h2>
+        <p>Download the current vulnerability findings as a CSV file for reporting.</p>
+        <div class="export-options">
+          <label class="export-opt"><input type="checkbox" id="expAll" checked /> All findings</label>
+          <label class="export-opt"><input type="checkbox" id="expFP" /> False Positives only</label>
+          <label class="export-opt"><input type="checkbox" id="expTP" /> True Positives only</label>
+        </div>
+        <button class="btn-export" onclick="exportCSV()"><i class="fa-solid fa-download"></i> Download CSV</button>
+        <div class="export-preview">
+          <div class="export-preview-title"><i class="fa-solid fa-table"></i> Preview (first 3 rows)</div>
+          <pre id="exportPreviewContent">No data loaded.</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<!-- ════════════════════════════════════════════════════════
+     FIELD DETAIL POPUP (Risk / Cause / Recommendation / Paths)
+════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="fieldModalBackdrop" onclick="closeFieldModal()"></div>
+<div class="field-detail-modal" id="fieldDetailModal" role="dialog" aria-modal="true">
+  <div class="field-modal-header">
+    <div class="field-modal-title">
+      <span class="field-modal-icon-wrap"><i class="field-modal-icon" id="fieldModalIconEl"></i></span>
+      <span id="fieldModalLabel">Details</span>
+    </div>
+    <button class="ai-modal-close" onclick="closeFieldModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="field-modal-body" id="fieldModalBody"></div>
+  <div class="field-modal-footer">
+    <button class="btn-cancel-edit" onclick="closeFieldModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     GLOBAL AI ASSISTANT  (Navbar brain icon)
+════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="globalAIBackdrop" onclick="closeGlobalAI()"></div>
+<div class="global-ai-modal" id="globalAIModal" role="dialog" aria-modal="true" aria-label="AI Assistant">
+  <div class="ai-modal-header">
+    <div class="ai-modal-title">
+      <i class="fa-solid fa-brain" style="color:var(--accent);font-size:1.4rem"></i>
+      <div>
+        <span>AI Security Assistant</span>
+        <small>Ask anything about vulnerabilities, security, or your scan results</small>
+      </div>
+    </div>
+    <button class="ai-modal-close" onclick="closeGlobalAI()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="global-ai-welcome" id="globalAIWelcome">
+    <div class="global-ai-welcome-icon"><i class="fa-solid fa-brain"></i></div>
+    <h3>How can I help you today?</h3>
+    <p>Ask me about vulnerabilities, SAST findings, security best practices, or your scan results.</p>
+    <div class="global-ai-suggestions">
+      <button class="ai-suggestion-btn" onclick="injectGlobalSuggestion('What is a SQL Injection and how to fix it?')">SQL Injection fix</button>
+      <button class="ai-suggestion-btn" onclick="injectGlobalSuggestion('How to distinguish a false positive from a true positive in SAST?')">FP vs TP guide</button>
+      <button class="ai-suggestion-btn" onclick="injectGlobalSuggestion('What OWASP Top 10 vulnerabilities are most common in Java?')">OWASP Top 10</button>
+      <button class="ai-suggestion-btn" onclick="injectGlobalSuggestion('Summarize best practices for secure code review.')">Secure code review</button>
+    </div>
+  </div>
+  <div class="ai-chat-messages" id="globalAIMessages" style="display:none"></div>
+  <div class="ai-chat-input-row">
+    <textarea id="globalAIInput" class="ai-input" placeholder="Ask AI anything about security…" rows="2" onkeydown="handleGlobalAIKey(event)"></textarea>
+    <button class="ai-send-btn" onclick="sendGlobalAIMessage()" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+  <div class="ai-chat-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PER-VULNERABILITY AI CHAT MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="aiModalBackdrop"></div>
+<div class="ai-chat-modal" id="aiChatModal" role="dialog" aria-modal="true" aria-label="AI Vulnerability Analysis">
+  <div class="ai-modal-header">
+    <div class="ai-modal-title">
+      <i class="fa-solid fa-robot"></i>
+      <div><span>AI Vulnerability Analyst</span><small id="aiVulnName">—</small></div>
+    </div>
+    <button class="ai-modal-close" onclick="closeAIModal()" aria-label="Close AI chat"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="ai-vuln-context" id="aiVulnContext"></div>
+  <div class="ai-chat-messages" id="aiMessages"></div>
+  <div class="ai-chat-input-row">
+    <textarea id="aiUserInput" class="ai-input" placeholder="Ask the AI: Is this a false positive? What is the risk? How to fix it? …" rows="2" onkeydown="handleAIChatKey(event)"></textarea>
+    <button class="ai-send-btn" onclick="sendAIMessage()" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+  <div class="ai-chat-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     EDIT VULNERABILITY MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="editModalBackdrop"></div>
+<div class="edit-modal" id="editModal" role="dialog" aria-modal="true" aria-label="Edit Vulnerability">
+  <div class="edit-modal-header">
+    <i class="fa-solid fa-pen-to-square"></i>
+    <h3>Edit Vulnerability</h3>
+    <button class="ai-modal-close" onclick="closeEditModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="edit-modal-body">
+    <input type="hidden" id="editIndex" />
+    <div class="edit-row">
+      <label>Name</label>
+      <input type="text" id="editName" class="input-fp" maxlength="200" />
+    </div>
+    <div class="edit-row">
+      <label>Risk</label>
+      <input type="text" id="editRisk" class="input-fp" maxlength="300" />
+    </div>
+    <div class="edit-row">
+      <label>Severity</label>
+      <select id="editSeverity" class="input-fp">
+        <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+      </select>
+    </div>
+    <div class="edit-row">
+      <label>Status</label>
+      <select id="editStatus" class="input-fp">
+        <option>Not Reviewed</option><option>Under Review</option>
+        <option>True Positive</option><option>False Positive</option>
+      </select>
+    </div>
+
+    <!-- AI Confirmation selector — default: Not Reviewed, TP or FP selectable -->
+    <div class="edit-row">
+      <label><i class="fa-solid fa-brain" style="color:var(--blue-500);margin-right:5px"></i>AI Confirmation</label>
+      <div class="ai-confirm-selector" id="aiConfirmSelector">
+        <button type="button" class="ai-confirm-btn active" data-val="Not Reviewed" onclick="setAIConfirm('Not Reviewed')">
+          <i class="fa-solid fa-clock"></i> Not Reviewed
+        </button>
+        <button type="button" class="ai-confirm-btn tp" data-val="True Positive" onclick="setAIConfirm('True Positive')">
+          <i class="fa-solid fa-bug"></i> True Positive
+        </button>
+        <button type="button" class="ai-confirm-btn fp" data-val="False Positive" onclick="setAIConfirm('False Positive')">
+          <i class="fa-solid fa-robot"></i> False Positive
+        </button>
+      </div>
+      <input type="hidden" id="editAIConfirm" value="Not Reviewed" />
+    </div>
+
+    <div class="edit-row">
+      <label>Recommendation</label>
+      <textarea id="editRec" class="input-fp" rows="3" maxlength="500"></textarea>
+    </div>
+  </div>
+  <div class="edit-modal-footer">
+    <button class="btn-cancel-edit" onclick="closeEditModal()">Cancel</button>
+    <button class="btn-save-edit" onclick="saveEdit()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+  </div>
+</div>
+
+
+<!-- ── Scripts ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js — using jsDelivr for most stable delivery -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.12.1/sweetalert2.all.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
